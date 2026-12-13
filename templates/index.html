@@ -83,36 +83,50 @@
         <p class="hero-sub" id="heroSub">--</p>
       </header>
       <main>
-        {% for host in metrics_hosts %}
-        <section class="metrics-host-section" data-host-id="{{ host.id }}">
+        <section class="nodes-section">
           <div class="section-header">
-            <h2>{{ host.label }}</h2>
-            <span class="hostname-pill metrics-hostname" data-host-id="{{ host.id }}">--</span>
+            <h2>Nodes</h2>
+            <span class="count-badge" id="nodesBadge">{{ metrics_hosts|length }}</span>
           </div>
-          <div class="metrics-grid" aria-live="polite">
-            <article class="metric-card" style="--card-index: 0">
-              <p class="metric-label">Uptime</p>
-              <p class="metric-value metrics-uptime" data-host-id="{{ host.id }}">--</p>
-              <p class="metric-footer metrics-uptime-footer" data-host-id="{{ host.id }}"></p>
+          <div class="summary-strip" id="clusterSummary">
+            <div class="summary-tile"><p class="metric-label">Nodes online</p><p class="summary-value" id="sumOnline">--</p><p class="metric-footer" id="sumOnlineSub"></p></div>
+            <div class="summary-tile"><p class="metric-label">Average CPU</p><p class="summary-value" id="sumCpu">--</p><div class="meter-bar"><span class="meter-fill" id="sumCpuBar"></span></div></div>
+            <div class="summary-tile"><p class="metric-label">Memory in use</p><p class="summary-value" id="sumRam">--</p><div class="meter-bar"><span class="meter-fill" id="sumRamBar"></span></div><p class="metric-footer" id="sumRamSub"></p></div>
+          </div>
+          <div class="node-grid">
+            {% for host in metrics_hosts %}
+            <article class="node-card metrics-host-section" data-host-id="{{ host.id }}" data-state="loading" style="--card-index: {{ loop.index0 }}">
+              <header class="node-head">
+                <span class="node-dot"></span>
+                <div class="node-title">
+                  <h3>{{ host.label }}</h3>
+                  <p class="node-hostname metrics-hostname" data-host-id="{{ host.id }}">--</p>
+                </div>
+                <span class="node-state metrics-state" data-host-id="{{ host.id }}">Checking</span>
+              </header>
+              <div class="meter">
+                <div class="meter-top"><span class="meter-name">CPU</span><span class="meter-val metrics-cpu" data-host-id="{{ host.id }}">--</span></div>
+                <div class="meter-bar"><span class="meter-fill metrics-cpu-bar" data-host-id="{{ host.id }}"></span></div>
+                <p class="meter-sub metrics-cpu-footer" data-host-id="{{ host.id }}"></p>
+              </div>
+              <div class="meter">
+                <div class="meter-top"><span class="meter-name">Memory</span><span class="meter-val metrics-ram" data-host-id="{{ host.id }}">--</span></div>
+                <div class="meter-bar"><span class="meter-fill metrics-ram-bar" data-host-id="{{ host.id }}"></span></div>
+                <p class="meter-sub metrics-ram-footer" data-host-id="{{ host.id }}"></p>
+              </div>
+              <div class="meter">
+                <div class="meter-top"><span class="meter-name">Disk</span><span class="meter-val metrics-disk" data-host-id="{{ host.id }}">--</span></div>
+                <div class="meter-bar"><span class="meter-fill metrics-disk-bar" data-host-id="{{ host.id }}"></span></div>
+                <p class="meter-sub metrics-disk-footer" data-host-id="{{ host.id }}"></p>
+              </div>
+              <div class="node-foot">
+                <span class="foot-label">Uptime</span>
+                <span class="foot-val metrics-uptime" data-host-id="{{ host.id }}">--</span>
+              </div>
             </article>
-            <article class="metric-card" style="--card-index: 1">
-              <p class="metric-label">RAM Usage</p>
-              <p class="metric-value metrics-ram" data-host-id="{{ host.id }}">--</p>
-              <p class="metric-footer metrics-ram-footer" data-host-id="{{ host.id }}"></p>
-            </article>
-            <article class="metric-card" style="--card-index: 2">
-              <p class="metric-label">CPU Usage</p>
-              <p class="metric-value metrics-cpu" data-host-id="{{ host.id }}">--</p>
-              <p class="metric-footer metrics-cpu-footer" data-host-id="{{ host.id }}"></p>
-            </article>
-            <article class="metric-card" style="--card-index: 3">
-              <p class="metric-label">Disk Usage</p>
-              <p class="metric-value metrics-disk" data-host-id="{{ host.id }}">--</p>
-              <p class="metric-footer metrics-disk-footer" data-host-id="{{ host.id }}"></p>
-            </article>
+            {% endfor %}
           </div>
         </section>
-        {% endfor %}
         <section>
           <div class="section-header">
             <h2>Services</h2>
