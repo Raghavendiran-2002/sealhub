@@ -39,20 +39,6 @@ function applyHostStats(hostId, payload) {
 
     if (!uptimeEl || !ramEl || !cpuEl || !diskEl) return;
 
-    const card = document.querySelector(`.metrics-host-section[data-host-id="${hostId}"]`);
-    const stateEl = metricEl("metrics-state", hostId);
-    const setBar = (cls, percent) => {
-        const bar = metricEl(cls, hostId);
-        if (!bar) return;
-        const value = typeof percent === "number" ? Math.max(0, Math.min(100, percent)) : 0;
-        bar.style.width = `${value}%`;
-        bar.dataset.level = value >= 90 ? "crit" : value >= 70 ? "warn" : "ok";
-    };
-    const setState = (state, text) => {
-        if (card) card.dataset.state = state;
-        if (stateEl) stateEl.textContent = text;
-    };
-
     const stats = payload?.stats;
     if (hostnameEl && payload?.hostname) {
         hostnameEl.textContent = payload.hostname;
@@ -70,18 +56,8 @@ function applyHostStats(hostId, payload) {
         if (ramFooterEl) ramFooterEl.textContent = "";
         if (cpuFooterEl) cpuFooterEl.textContent = "";
         if (diskFooterEl) diskFooterEl.textContent = "";
-        setBar("metrics-cpu-bar", null);
-        setBar("metrics-ram-bar", null);
-        setBar("metrics-disk-bar", null);
-        if (payload?.expected_offline) setState("standby", "Standby");
-        else setState("offline", "Offline");
         return;
     }
-    setState("online", "Online");
-
-    setBar("metrics-cpu-bar", stats?.cpu?.percent);
-    setBar("metrics-ram-bar", stats?.memory?.percent);
-    setBar("metrics-disk-bar", stats?.disk?.percent);
 
     uptimeEl.textContent = formatUptime(stats?.uptime_seconds);
     if (uptimeFooterEl) {
@@ -124,52 +100,11 @@ function applyHostStats(hostId, payload) {
     }
 }
 
-function setText(id, text) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-}
-
-function setSummaryBar(id, percent) {
-    const bar = document.getElementById(id);
-    if (!bar) return;
-    const value = Math.max(0, Math.min(100, percent || 0));
-    bar.style.width = `${value}%`;
-    bar.dataset.level = value >= 90 ? "crit" : value >= 70 ? "warn" : "ok";
-}
-
-function updateSummary(hosts) {
-    const online = hosts.filter((h) => h?.stats);
-    const standby = hosts.filter((h) => !h?.stats && h?.expected_offline).length;
-    const down = hosts.length - online.length - standby;
-    setText("sumOnline", `${online.length} / ${hosts.length - standby}`);
-    const parts = [];
-    if (standby) parts.push(`${standby} on standby`);
-    if (down > 0) parts.push(`${down} offline`);
-    setText("sumOnlineSub", parts.join(" \u00b7 ") || "all healthy");
-
-    const cpus = online.map((h) => h.stats?.cpu?.percent).filter((v) => typeof v === "number");
-    const avg = cpus.length ? cpus.reduce((a, b) => a + b, 0) / cpus.length : null;
-    setText("sumCpu", avg === null ? "--" : `${avg.toFixed(1)}%`);
-    setSummaryBar("sumCpuBar", avg);
-
-    let used = 0;
-    let total = 0;
-    for (const h of online) {
-        used += Number(h.stats?.memory?.used_bytes) || 0;
-        total += Number(h.stats?.memory?.total_bytes) || 0;
-    }
-    const pct = total ? (used / total) * 100 : null;
-    setText("sumRam", pct === null ? "--" : `${pct.toFixed(1)}%`);
-    setSummaryBar("sumRamBar", pct);
-    setText("sumRamSub", total ? `${formatBytes(used)} / ${formatBytes(total)}` : "");
-}
-
 function applyAllHosts(hosts) {
     if (!Array.isArray(hosts)) return;
     for (const entry of hosts) {
         if (entry?.id) applyHostStats(entry.id, entry);
     }
-    updateSummary(hosts);
 }
 
 export async function updateSystemStats() {
