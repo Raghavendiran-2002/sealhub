@@ -38,8 +38,8 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          # Raspberry Pi only (64-bit and 32-bit armhf). No amd64/other arches.
-          platforms: linux/arm64,linux/arm/v7
+          # Raspberry Pi (64-bit and 32-bit armhf) + amd64 for the Talos cluster nodes.
+          platforms: linux/arm64,linux/arm/v7,linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -48,5 +48,5 @@ jobs:
 
       - name: Summary
         run: |
-          echo "Pushed: ghcr.io/raghavendiran-2002/rootos:latest (linux/arm64 + linux/arm/v7)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pushed: ghcr.io/raghavendiran-2002/rootos:latest (linux/arm64 + linux/arm/v7 + linux/amd64)" >> "$GITHUB_STEP_SUMMARY"
           echo "Deploy: METRICS_TOKEN=... ./hack/pi/deploy-rootos-all.sh" >> "$GITHUB_STEP_SUMMARY"

@@ -16,6 +16,9 @@ pub struct MetricsHost {
     pub url: Option<String>,
     #[serde(default)]
     pub token: Option<String>,
+    /// Host that is switched off on purpose: show "Offline (intentional)" instead of an error.
+    #[serde(default)]
+    pub expected_offline: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -248,6 +251,7 @@ impl AppConfig {
                 local: true,
                 url: None,
                 token: None,
+                expected_offline: false,
             }];
         }
         self.metrics_hosts.clone()

@@ -839,13 +839,23 @@ async fn collect_all_host_stats(state: &AppState) -> Vec<Value> {
                 }));
             }
             Err(error) => {
-                warn!("remote metrics for {} failed: {error}", host.id);
-                results.push(json!({
-                    "id": host.id,
-                    "label": label,
-                    "online": false,
-                    "error": error,
-                }));
+                if host.expected_offline {
+                    results.push(json!({
+                        "id": host.id,
+                        "label": label,
+                        "online": false,
+                        "expected_offline": true,
+                        "error": "Offline (intentional)",
+                    }));
+                } else {
+                    warn!("remote metrics for {} failed: {error}", host.id);
+                    results.push(json!({
+                        "id": host.id,
+                        "label": label,
+                        "online": false,
+                        "error": error,
+                    }));
+                }
             }
         }
     }

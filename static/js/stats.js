@@ -45,7 +45,9 @@ function applyHostStats(hostId, payload) {
     }
 
     if (!stats) {
-        const message = payload?.error || "Unavailable";
+        const message = payload?.expected_offline
+            ? "Offline (intentional)"
+            : payload?.error || "Unavailable";
         uptimeEl.textContent = message;
         ramEl.textContent = message;
         cpuEl.textContent = message;
